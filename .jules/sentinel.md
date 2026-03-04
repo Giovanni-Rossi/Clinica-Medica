@@ -1,0 +1,4 @@
+## 2025-01-24 - Plaintext Password Storage and Migration Risks
+**Vulnerability:** User passwords for both `Cliente` and `Medico` were stored in plaintext in the database and exposed in API responses.
+**Learning:** Even with Spring Security configured to use `BCryptPasswordEncoder`, if the service layer doesn't explicitly hash passwords before saving, they remain in plaintext. Furthermore, adding `@JsonIgnore` to entity fields prevents exposure but requires controllers to handle updates conditionally; otherwise, existing passwords might be overwritten with `null` when they are omitted from client requests.
+**Prevention:** Always hash passwords in the service layer using a secure encoder. Implement a check (e.g., `startsWith("$2")`) to prevent re-hashing existing BCrypt hashes. Use `@JsonIgnore` on sensitive entity fields and ensure controllers only update these fields if a non-empty value is explicitly provided in the request body.
