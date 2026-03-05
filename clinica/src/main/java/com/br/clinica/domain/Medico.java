@@ -2,6 +2,7 @@ package com.br.clinica.domain;
 
 import jakarta.persistence.Entity;
 import com.br.clinica.domain.Consulta;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import java.util.List;
@@ -21,8 +22,9 @@ public class Medico extends AbstractEntity<Long>{
 	@Column(nullable = false, length = 30)
 	private String email;
 	
+	@JsonIgnore
 	@NotBlank
-	@Column(nullable = false, length = 30)
+	@Column(nullable = false, length = 60)
 	private String senha;
 	
 	@NotBlank
