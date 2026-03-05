@@ -47,7 +47,12 @@ public class MedicoController {
 			}
 		}
 		medico.setEmail((String) json.get("email"));
-		medico.setSenha((String) json.get("senha"));
+
+		String senha = (String) json.get("senha");
+		if (senha != null && !senha.isEmpty()) {
+			medico.setSenha(senha);
+		}
+
 		medico.setCRM((String) json.get("crm"));
 		medico.setEspecialidade((String) json.get("especialidade"));
 		medico.setNome((String) json.get("nome"));
