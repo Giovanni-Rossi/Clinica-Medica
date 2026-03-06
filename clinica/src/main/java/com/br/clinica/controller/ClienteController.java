@@ -49,7 +49,9 @@ public class ClienteController {
 		}
 	
 		cliente.setEmail((String) json.get("email"));
-		cliente.setSenha((String) json.get("senha"));
+		if (json.get("senha") != null) {
+			cliente.setSenha((String) json.get("senha"));
+		}
 		cliente.setcpf((String) json.get("cpf"));
 		cliente.setNome((String) json.get("nome"));
 		cliente.setTelefone((String) json.get("telefone"));
