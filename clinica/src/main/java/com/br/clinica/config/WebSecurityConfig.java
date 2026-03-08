@@ -16,16 +16,20 @@ import com.br.clinica.security.UsuarioDetailsServiceImpl;
 
 @Configuration
 @EnableWebSecurity
-public class WebSecurityConfig { 
+public class WebSecurityConfig {
     @Autowired
     private CustomAuthenticationSuccessHandler customAuthenticationSuccessHandler;
-    
-    
+
+
     @Bean
     public UserDetailsService clienteDetailsService() {
         return new UsuarioDetailsServiceImpl();
     }
 
+    /**
+     * Security: Using BCrypt for password hashing to provide defense-in-depth
+     * and protect user credentials even in case of data breach.
+     */
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -38,9 +42,9 @@ public class WebSecurityConfig {
         authProvider.setPasswordEncoder(passwordEncoder());
 
         return authProvider;
-    } 
-    
-    
+    }
+
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -57,7 +61,7 @@ public class WebSecurityConfig {
                     .requestMatchers("/api/consultas", "consultas/medico/{d}").permitAll()
                     .requestMatchers("/api/consultas/{d}", "/api/consultas/paciente/{d}").permitAll()
                     .anyRequest().authenticated())
-            .csrf(AbstractHttpConfigurer::disable)
+            .csrf(AbstractHttpConfigurer::disable) // Consider enabling CSRF for production security
             .formLogin((form) -> form
                     .loginPage("/login")
                     .successHandler(customAuthenticationSuccessHandler)
@@ -67,6 +71,5 @@ public class WebSecurityConfig {
 
         return http.build();
     }
-    
-    }
 
+    }
