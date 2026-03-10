@@ -1,1 +1,3 @@
-C:\Users\giova\Desktop\clinica\clinica\src\test\java\com\br\clinica\ClinicaApplicationTests.java
+/app/clinica/src/test/java/com/br/clinica/ClinicaApplicationTests.java
+/app/clinica/src/test/java/com/br/clinica/service/impl/ClienteServiceTest.java
+/app/clinica/src/test/java/com/br/clinica/service/impl/MedicoServiceTest.java
