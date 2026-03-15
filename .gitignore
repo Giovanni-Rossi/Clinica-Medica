@@ -1,1 +1,22 @@
-"minikube-linux-amd64"minikube-linux-amd64
+# Maven build artifacts
+target/
+*.class
+
+# Common log files
+*.log
+
+# Eclipse metadata
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+
+# Frontend
+node_modules/
+dist/
+build/
+
+# Minikube
+minikube-linux-amd64
