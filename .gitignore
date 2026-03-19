@@ -1,1 +1,14 @@
-"minikube-linux-amd64"minikube-linux-amd64
+# Maven build artifacts
+clinica/target/
+*.class
+
+# Log files
+*.log
+
+# Eclipse metadata
+.classpath
+.project
+.settings/
+
+# Binary folders
+bin/
