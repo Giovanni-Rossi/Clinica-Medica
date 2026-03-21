@@ -1,1 +1,17 @@
-"minikube-linux-amd64"minikube-linux-amd64
+# Maven
+target/
+*.class
+
+# Logs
+*.log
+
+# Binary folders
+bin/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
