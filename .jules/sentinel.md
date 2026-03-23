@@ -1,0 +1,4 @@
+## 2026-03-23 - Insecure Password Handling and Mass Assignment
+**Vulnerability:** Passwords were stored in plaintext, exposed in API responses, and could be overwritten by null or manipulated via mass assignment in controllers.
+**Learning:** Manual JSON parsing in controllers using `JSONObject` often bypasses standard framework protections (like Jackson's `@JsonProperty`), leading to vulnerabilities where missing fields in a request unintentionally overwrite existing data with nulls, and sensitive fields can be injected.
+**Prevention:** Use Jackson's `Access.WRITE_ONLY` to hide sensitive fields from responses. In manual parsing logic, always check for key presence (`json.get("key") != null`) before calling setters. Implement hashing in the service layer with a prefix check to support safe transitions and avoid re-hashing.
