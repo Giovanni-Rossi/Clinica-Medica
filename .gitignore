@@ -1,1 +1,10 @@
-"minikube-linux-amd64"minikube-linux-amd64
+target/
+*.class
+bin/
+*.log
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+.sts4-cache
