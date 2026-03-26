@@ -1,0 +1,4 @@
+## 2026-03-26 - Plaintext Password Storage in Legacy System
+**Vulnerability:** Passwords for both 'Cliente' and 'Medico' entities were stored as plaintext in the database, and the entity field lengths were insufficient (30 characters) for secure hashing.
+**Learning:** Transitioning to BCrypt in a system with existing plaintext data requires a conditional hashing strategy (checking for prefixes like $2a$, $2b$, or $2y$) to avoid re-hashing or breaking existing accounts. Additionally, Spring Boot entities must have adequate column lengths (at least 60) to prevent hash truncation.
+**Prevention:** Always use a `PasswordEncoder` at the service layer and ensure database schema constraints accommodate modern cryptographic hash lengths. Use a check-and-hash pattern during saves to support both migrations and updates.
