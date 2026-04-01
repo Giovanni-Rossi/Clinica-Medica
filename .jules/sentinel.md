@@ -1,0 +1,4 @@
+## 2024-05-24 - Plaintext Passwords and Manual JSON Parsing Vulnerabilities
+**Vulnerability:** Passwords were stored in plaintext and exposed in API responses. Manual JSON parsing with JSONObject in controllers allowed overwriting sensitive fields with null and potentially bypassing framework-level security controls.
+**Learning:** Manual parsing of request bodies often bypasses standard framework protections (like Jackson's WRITE_ONLY annotation). This can lead to sensitive data exposure or accidental corruption of data (e.g., overwriting a password hash with null if the field is missing in the update request).
+**Prevention:** Prefer framework-level data binding. If manual parsing is required, explicitly check for field existence before calling setters and ensure sensitive fields (like roles or passwords) are handled with extra care and validation.
