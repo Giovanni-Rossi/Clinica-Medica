@@ -1,1 +1,17 @@
-"minikube-linux-amd64"minikube-linux-amd64
+# Maven
+target/
+*.class
+
+# Binary folders
+bin/
+
+# Log files
+*.log
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Kubernetes
+minikube-linux-amd64
