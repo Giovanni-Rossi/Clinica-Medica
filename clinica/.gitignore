@@ -1,0 +1,12 @@
+# Maven artifacts
+target/
+*.class
+
+# IDE files
+.classpath
+.project
+.settings/
+bin/
+
+# Logs
+*.log
