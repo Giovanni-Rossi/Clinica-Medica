@@ -1,0 +1,4 @@
+## 2026-04-05 - Mass Assignment and Privilege Escalation via Manual JSON Parsing
+**Vulnerability:** The application used `org.json.simple.JSONObject` to manually parse request bodies in controllers, which bypassed standard Spring/Jackson protections. This allowed attackers to perform mass assignment (overwriting `id`) and privilege escalation (overwriting `papel`).
+**Learning:** Manual JSON parsing using untyped map-like structures (like `JSONObject`) is dangerous unless every field is explicitly validated or ignored. Framework-level protections like `@JsonProperty(access = Access.WRITE_ONLY)` are not automatically applied when using manual parsing.
+**Prevention:** Avoid manual JSON parsing in favor of strongly-typed DTOs or entity binding. If manual parsing is required, use a strict allow-list approach for fields and explicitly nullify sensitive fields like IDs during creation.
