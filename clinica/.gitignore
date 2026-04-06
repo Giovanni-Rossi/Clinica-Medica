@@ -1,0 +1,12 @@
+# Maven
+target/
+*.class
+
+# IDE
+.classpath
+.project
+.settings/
+bin/
+
+# Logs
+*.log
