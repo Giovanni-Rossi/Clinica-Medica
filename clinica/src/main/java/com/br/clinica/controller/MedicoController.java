@@ -27,7 +27,7 @@ import com.br.clinica.service.spec.IMedicoService;
 public class MedicoController {
 	@Autowired
 	private IMedicoService service;
-	
+
 	private boolean isJSONValid(String jsonInString) {
 		try {
 			return new ObjectMapper().readTree(jsonInString) != null;
@@ -35,7 +35,7 @@ public class MedicoController {
 			return false;
 		}
 	}
-	
+
 	private void parse(Medico medico, JSONObject json) {
 		Object id = json.get("id");
 		if(id != null) {
@@ -47,14 +47,16 @@ public class MedicoController {
 			}
 		}
 		medico.setEmail((String) json.get("email"));
-		medico.setSenha((String) json.get("senha"));
+		if (json.get("senha") != null) {
+			medico.setSenha((String) json.get("senha"));
+		}
 		medico.setCRM((String) json.get("crm"));
 		medico.setEspecialidade((String) json.get("especialidade"));
 		medico.setNome((String) json.get("nome"));
 		medico.setPapel((String) json.get("papel"));
-		
+
 	}
-	
+
 	@GetMapping(path = "/medicos")
 	public ResponseEntity <List<Medico>> lista(){
 		List <Medico> lista = service.buscarTodos();
@@ -63,7 +65,7 @@ public class MedicoController {
 		}
 		return ResponseEntity.ok(lista);
 	}
-	
+
 	@GetMapping(path = "/medicos/{id}")
 	public ResponseEntity<Medico> lista(@PathVariable("id") long id){
 		Medico medico = service.buscarPorId(id);
@@ -72,7 +74,7 @@ public class MedicoController {
 		}
 		return ResponseEntity.ok(medico);
 	}
-	
+
 	@GetMapping(path = "/medicos/especialidade/{especialidade}")
 	public ResponseEntity<List<Medico>> lista(@PathVariable("especialidade") String especialidade){
 		if(especialidade == null || especialidade.isEmpty()) {
@@ -82,9 +84,9 @@ public class MedicoController {
 		if(lista.isEmpty()) {
 			return ResponseEntity.notFound().build();
 		}
-		return ResponseEntity.ok(lista);	
+		return ResponseEntity.ok(lista);
 	}
-	
+
 	@PostMapping(path = "/medicos")
 	@ResponseBody
 	public ResponseEntity<Medico> cria(@RequestBody JSONObject json){
@@ -98,11 +100,10 @@ public class MedicoController {
 				return ResponseEntity.badRequest().body(null);
 			}
 		}catch(Exception e) {
-			e.printStackTrace();
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@PutMapping(path = "/medicos/{id}")
 	public ResponseEntity<Medico> atualiza(@PathVariable("id") long id, @RequestBody JSONObject json){
 		try {
