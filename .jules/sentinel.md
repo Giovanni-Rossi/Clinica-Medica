@@ -1,0 +1,4 @@
+## 2026-04-13 - Manual JSON Parsing Bypasses Framework Protections
+**Vulnerability:** Core framework-level security annotations (like Jackson's `@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)`) are bypassed when controllers use manual JSON parsing libraries (like `json-simple`'s `JSONObject`) to map request bodies to entities.
+**Learning:** Security fixes at the domain entity layer are insufficient if the application layer (controllers) manually extracts and sets fields, as this bypasses the automated serialization/deserialization logic where those protections reside.
+**Prevention:** Transition manual parsing logic to use Jackson's `ObjectMapper` for full entity binding or ensure manual parsers are explicitly aware of security constraints (e.g., checking for key existence before calling setters to avoid overwriting existing data with nulls).
