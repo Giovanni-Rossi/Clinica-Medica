@@ -49,7 +49,9 @@ public class ClienteController {
 		}
 	
 		cliente.setEmail((String) json.get("email"));
-		cliente.setSenha((String) json.get("senha"));
+		if (json.get("senha") != null) {
+			cliente.setSenha((String) json.get("senha"));
+		}
 		cliente.setcpf((String) json.get("cpf"));
 		cliente.setNome((String) json.get("nome"));
 		cliente.setTelefone((String) json.get("telefone"));
@@ -90,7 +92,6 @@ public class ClienteController {
 				return ResponseEntity.badRequest().body(null);
 			}
 		}catch(Exception e) {
-			e.printStackTrace();
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}

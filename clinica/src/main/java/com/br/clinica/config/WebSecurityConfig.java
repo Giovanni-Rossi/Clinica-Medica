@@ -26,6 +26,10 @@ public class WebSecurityConfig {
         return new UsuarioDetailsServiceImpl();
     }
 
+    /**
+     * Bean for password encoding using BCrypt.
+     * Used by ClienteService and MedicoService for secure password hashing.
+     */
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
