@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.List;
 
 import org.json.simple.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,12 +26,16 @@ import com.br.clinica.service.impl.ClienteService;
 import com.br.clinica.service.spec.IClienteService;
 
 @RestController
-@CrossOrigin(origins = "*")
+/* Sentinel: Restricted CORS from '*' to localhost:3000 to prevent unauthorized cross-origin
+   requests from arbitrary domains. */
+@CrossOrigin(origins = "http://localhost:3000")
 public class ClienteController {
+
+	private static final Logger log = LoggerFactory.getLogger(ClienteController.class);
 
 	@Autowired
 	private IClienteService service;
-	
+
 	private boolean isJSONValid(String jsonInString) {
 		try {
 			return new ObjectMapper().readTree(jsonInString) != null;
@@ -37,7 +43,7 @@ public class ClienteController {
 			return false;
 		}
 	}
-	
+
 	private void parse(Cliente cliente, JSONObject json) {
 		Object id = json.get("id");
 		if(id != null) {
@@ -47,7 +53,7 @@ public class ClienteController {
 				cliente.setId(((Long) id));
 			}
 		}
-	
+
 		cliente.setEmail((String) json.get("email"));
 		cliente.setSenha((String) json.get("senha"));
 		cliente.setcpf((String) json.get("cpf"));
@@ -56,9 +62,9 @@ public class ClienteController {
 		cliente.setSexo((String) json.get("sexo"));
 		cliente.setDataNascimento((String) json.get("dataNascimento"));
 		cliente.setPapel((String) json.get("papel"));
-		
+
 	}
-	
+
 	@GetMapping(path = "/clientes")
 	public ResponseEntity<List<Cliente>> lista(){
 		List<Cliente> lista = service.buscarTodos();
@@ -67,7 +73,7 @@ public class ClienteController {
 		}
 		return ResponseEntity.ok(lista);
 	}
-	
+
 	@GetMapping(path = "/clientes/{id}")
 	public ResponseEntity<Cliente> lista(@PathVariable("id") long id){
 		Cliente cliente = service.buscarPorId(id);
@@ -76,7 +82,7 @@ public class ClienteController {
 		}
 		return ResponseEntity.ok(cliente);
 	}
-	
+
 	@PostMapping(path = "/clientes")
 	@ResponseBody
 	public ResponseEntity<Cliente> cria(@RequestBody JSONObject json){
@@ -90,11 +96,13 @@ public class ClienteController {
 				return ResponseEntity.badRequest().body(null);
 			}
 		}catch(Exception e) {
-			e.printStackTrace();
+			/* Sentinel: printStackTrace() removed to prevent leaking application internals
+			   through logs or standard output. Replace with proper logger. */
+			log.error("Error creating cliente", e);
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@PutMapping(path = "/clientes/{id}")
 	public ResponseEntity<Cliente> atualiza(@PathVariable("id") long id, @RequestBody JSONObject json){
 		try {
@@ -112,10 +120,13 @@ public class ClienteController {
 				return ResponseEntity.badRequest().body(null);
 			}
 		}catch(Exception e) {
+			/* Sentinel: Replace with proper logger to maintain visibility without leaking
+			   sensitive info. */
+			log.error("Error updating cliente", e);
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@DeleteMapping(path = "/clientes/{id}")
 	public ResponseEntity<Boolean> remove(@PathVariable("id")long id){
 		Cliente cliente = service.buscarPorId(id);
