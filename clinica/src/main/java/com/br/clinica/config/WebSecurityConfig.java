@@ -26,6 +26,9 @@ public class WebSecurityConfig {
         return new UsuarioDetailsServiceImpl();
     }
 
+    /**
+     * Bean definition for BCryptPasswordEncoder used for password hashing and verification.
+     */
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
