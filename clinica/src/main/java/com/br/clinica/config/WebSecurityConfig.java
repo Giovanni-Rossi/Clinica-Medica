@@ -28,6 +28,7 @@ public class WebSecurityConfig {
 
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
+        // Defined for secure password hashing and authentication
         return new BCryptPasswordEncoder();
     }
 
@@ -69,4 +70,3 @@ public class WebSecurityConfig {
     }
     
     }
-

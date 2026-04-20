@@ -3,14 +3,13 @@ package com.br.clinica.domain;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 @SuppressWarnings("serial")
 @Entity
@@ -21,7 +20,8 @@ public class Cliente extends AbstractEntity<Long> {
 	@Column(nullable = false, length = 30)
 	private String email;
 	
-	@Column(nullable = false, length = 30)
+	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+	@Column(nullable = false, length = 60)
 	private String senha;
 	
 	@NotBlank
