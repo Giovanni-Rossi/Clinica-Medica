@@ -28,6 +28,7 @@ public class WebSecurityConfig {
 
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
+        // Defined as a bean for use in both authentication and manual hashing in the service layer.
         return new BCryptPasswordEncoder();
     }
 
