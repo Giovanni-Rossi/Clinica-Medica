@@ -29,7 +29,7 @@ public class ClienteController {
 
 	@Autowired
 	private IClienteService service;
-	
+
 	private boolean isJSONValid(String jsonInString) {
 		try {
 			return new ObjectMapper().readTree(jsonInString) != null;
@@ -37,17 +37,9 @@ public class ClienteController {
 			return false;
 		}
 	}
-	
+
 	private void parse(Cliente cliente, JSONObject json) {
-		Object id = json.get("id");
-		if(id != null) {
-			if (id instanceof Integer) {
-				cliente.setId( ( (Integer) id).longValue());
-			}else {
-				cliente.setId(((Long) id));
-			}
-		}
-	
+		// Remediation: Removed manual 'id' and 'papel' parsing to prevent mass assignment and privilege escalation.
 		cliente.setEmail((String) json.get("email"));
 		cliente.setSenha((String) json.get("senha"));
 		cliente.setcpf((String) json.get("cpf"));
@@ -55,10 +47,8 @@ public class ClienteController {
 		cliente.setTelefone((String) json.get("telefone"));
 		cliente.setSexo((String) json.get("sexo"));
 		cliente.setDataNascimento((String) json.get("dataNascimento"));
-		cliente.setPapel((String) json.get("papel"));
-		
 	}
-	
+
 	@GetMapping(path = "/clientes")
 	public ResponseEntity<List<Cliente>> lista(){
 		List<Cliente> lista = service.buscarTodos();
@@ -67,7 +57,7 @@ public class ClienteController {
 		}
 		return ResponseEntity.ok(lista);
 	}
-	
+
 	@GetMapping(path = "/clientes/{id}")
 	public ResponseEntity<Cliente> lista(@PathVariable("id") long id){
 		Cliente cliente = service.buscarPorId(id);
@@ -76,7 +66,7 @@ public class ClienteController {
 		}
 		return ResponseEntity.ok(cliente);
 	}
-	
+
 	@PostMapping(path = "/clientes")
 	@ResponseBody
 	public ResponseEntity<Cliente> cria(@RequestBody JSONObject json){
@@ -84,17 +74,20 @@ public class ClienteController {
 			if(isJSONValid(json.toJSONString())) {
 				Cliente cliente = new Cliente();
 				parse(cliente, json);
+				// Remediation: Programmatically assign default role and account status.
+				cliente.setPapel("ROLE_CLIENTE");
+				cliente.setEnabled(true);
 				service.salvar(cliente);
 				return ResponseEntity.ok(cliente);
 			}else {
 				return ResponseEntity.badRequest().body(null);
 			}
 		}catch(Exception e) {
-			e.printStackTrace();
+			// Remediation: Removed e.printStackTrace() to prevent information leakage.
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@PutMapping(path = "/clientes/{id}")
 	public ResponseEntity<Cliente> atualiza(@PathVariable("id") long id, @RequestBody JSONObject json){
 		try {
@@ -115,7 +108,7 @@ public class ClienteController {
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@DeleteMapping(path = "/clientes/{id}")
 	public ResponseEntity<Boolean> remove(@PathVariable("id")long id){
 		Cliente cliente = service.buscarPorId(id);
