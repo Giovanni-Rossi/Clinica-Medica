@@ -1,1 +1,11 @@
-"minikube-linux-amd64"minikube-linux-amd64
+# Root gitignore
+minikube-linux-amd64
+clinica/target/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+.env
+*.class
+.project
+.classpath
+.settings/
