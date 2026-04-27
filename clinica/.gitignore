@@ -1,0 +1,11 @@
+# Java
+clinica/target/
+*.class
+
+# Eclipse
+clinica/.classpath
+clinica/.project
+clinica/.settings/
+
+# OS
+.DS_Store
