@@ -3,6 +3,7 @@ package com.br.clinica.service.impl;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,7 +17,10 @@ import com.br.clinica.service.spec.IMedicoService;
 public class MedicoService implements IMedicoService{
 	@Autowired
 	private IMedicoDAO dao;
-	
+
+	@Autowired
+	private BCryptPasswordEncoder passwordEncoder;
+
 	@Transactional(readOnly = true)
 	public Medico buscarPorId(Long id) {
 		return dao.findById(id.longValue());
@@ -39,14 +43,19 @@ public class MedicoService implements IMedicoService{
 
 	@Override
 	public void salvar(Medico medico) {
+		String password = medico.getSenha();
+		// Only hash if it's not already BCrypt hashed
+		if (password != null && !password.startsWith("$2a$") && !password.startsWith("$2b$") && !password.startsWith("$2y$")) {
+			medico.setSenha(passwordEncoder.encode(password));
+		}
 		dao.save(medico);
-		
+
 	}
 
 	@Override
 	public void excluir(Long id) {
 		dao.deleteById(id);
-		
+
 	}
 
 	@Override
