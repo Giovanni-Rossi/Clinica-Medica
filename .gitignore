@@ -1,1 +1,7 @@
 "minikube-linux-amd64"minikube-linux-amd64
+clinica/target/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+.jules/
+*.log
