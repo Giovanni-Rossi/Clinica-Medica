@@ -90,7 +90,7 @@ public class ClienteController {
 				return ResponseEntity.badRequest().body(null);
 			}
 		}catch(Exception e) {
-			e.printStackTrace();
+			// Security: Removed e.printStackTrace() to prevent information leakage
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
