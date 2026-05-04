@@ -22,7 +22,7 @@ public class Medico extends AbstractEntity<Long>{
 	private String email;
 	
 	@NotBlank
-	@Column(nullable = false, length = 30)
+	@Column(nullable = false, length = 255)
 	private String senha;
 	
 	@NotBlank

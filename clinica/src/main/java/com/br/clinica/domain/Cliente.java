@@ -21,7 +21,7 @@ public class Cliente extends AbstractEntity<Long> {
 	@Column(nullable = false, length = 30)
 	private String email;
 	
-	@Column(nullable = false, length = 30)
+	@Column(nullable = false, length = 255)
 	private String senha;
 	
 	@NotBlank
