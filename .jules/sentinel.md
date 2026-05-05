@@ -1,0 +1,4 @@
+## 2026-05-05 - [Mass Assignment and Plaintext Password Storage]
+**Vulnerability:** Mass assignment risk in `ClienteController` and `MedicoController` (allowing the `papel` field to be set via user input) and storage of plaintext passwords in the database.
+**Learning:** These vulnerabilities existed because the application directly mapped user-provided JSON to domain entities without filtering sensitive fields, and lacked a hashing mechanism in the service layer.
+**Prevention:** Always filter user input in controllers (using DTOs or manual field assignment) and ensure sensitive fields like roles are controlled by the system, not the user. Implement password hashing in the service layer using `BCryptPasswordEncoder` and ensure database columns have sufficient length (e.g., 255) for secure hashes.
