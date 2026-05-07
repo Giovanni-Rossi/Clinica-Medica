@@ -1,0 +1,4 @@
+## 2026-05-07 - Privilege Escalation in User Creation
+**Vulnerability:** User roles (`papel`) were being set directly from the JSON request body in `ClienteController` and `MedicoController` without any validation or restriction.
+**Learning:** This allowed unauthenticated users to register themselves with `ROLE_ADMIN` by simply including `"papel": "ROLE_ADMIN"` in the POST request to `/api/clientes` or `/api/medicos`. The use of a generic `parse` method that mapped all JSON fields to the domain object bypassed intended security boundaries.
+**Prevention:** Always hardcode default roles for public registration endpoints or implement strict server-side validation for any role-related fields. Avoid mapping untrusted input directly to sensitive fields in domain entities. In this case, the `papel` field was removed from the `parse` method and set explicitly in the `cria` method.

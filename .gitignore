@@ -1,1 +1,7 @@
-"minikube-linux-amd64"minikube-linux-amd64
+target/
+*.class
+.settings/
+.classpath
+.project
+*.log
+minikube-linux-amd64
