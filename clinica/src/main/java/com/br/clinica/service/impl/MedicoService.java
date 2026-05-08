@@ -16,7 +16,7 @@ import com.br.clinica.service.spec.IMedicoService;
 public class MedicoService implements IMedicoService{
 	@Autowired
 	private IMedicoDAO dao;
-	
+
 	@Transactional(readOnly = true)
 	public Medico buscarPorId(Long id) {
 		return dao.findById(id.longValue());
@@ -40,13 +40,13 @@ public class MedicoService implements IMedicoService{
 	@Override
 	public void salvar(Medico medico) {
 		dao.save(medico);
-		
+
 	}
 
 	@Override
 	public void excluir(Long id) {
 		dao.deleteById(id);
-		
+
 	}
 
 	@Override
