@@ -1,0 +1,4 @@
+## 2026-05-08 - [Secure Authentication and Role Management]
+**Vulnerability:** Passwords were stored in plaintext, and user roles could be escalated by including a "papel" field in registration or update JSON payloads.
+**Learning:** The application lacked password hashing in the service/controller layer and used manual JSON parsing that blindly accepted all input fields (mass assignment), including security-sensitive ones like user roles. Initial attempt at hashing in the Service layer also revealed a risk of double-hashing already encoded passwords during entity updates.
+**Prevention:** Implement `BCryptPasswordEncoder` for all password storage, increase database column lengths to 60 to accommodate hashes, and explicitly exclude sensitive fields from JSON parsing logic, using safe defaults instead. Handle hashing in the controller layer where the presence of new raw input can be explicitly checked to avoid double-hashing regressions.
