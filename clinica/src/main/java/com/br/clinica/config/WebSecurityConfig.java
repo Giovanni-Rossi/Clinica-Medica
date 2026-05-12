@@ -16,11 +16,11 @@ import com.br.clinica.security.UsuarioDetailsServiceImpl;
 
 @Configuration
 @EnableWebSecurity
-public class WebSecurityConfig { 
+public class WebSecurityConfig {
     @Autowired
     private CustomAuthenticationSuccessHandler customAuthenticationSuccessHandler;
-    
-    
+
+
     @Bean
     public UserDetailsService clienteDetailsService() {
         return new UsuarioDetailsServiceImpl();
@@ -38,25 +38,27 @@ public class WebSecurityConfig {
         authProvider.setPasswordEncoder(passwordEncoder());
 
         return authProvider;
-    } 
-    
-    
+    }
+
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests((authz) -> authz
                     .requestMatchers("/error", "/login/**", "/js/**").permitAll()
                     .requestMatchers("/css/**", "/image/**", "/webjars/**").permitAll()
-                    .requestMatchers("/api/clientes").permitAll()
-                    .requestMatchers("/clientes").permitAll()
-                    .requestMatchers("/medicos", "/medicos/{d}").permitAll()
-                    .requestMatchers("/api/medicos", "/api/medicos/{d}","/medicos/especialidade/{d}").permitAll()
-                    .requestMatchers("/api/clientes/{d}").permitAll()
-                    .requestMatchers("/clientes/{d}").permitAll()
-                    .requestMatchers("consultas/medico/{d}").permitAll()
-                    .requestMatchers("/api/consultas", "consultas/medico/{d}").permitAll()
-                    .requestMatchers("/api/consultas/{d}", "/api/consultas/paciente/{d}").permitAll()
+                    // Security: Permit account creation but restrict access to listings and other modifications
+                    .requestMatchers(org.springframework.http.HttpMethod.POST, "/clientes").permitAll()
+                    .requestMatchers(org.springframework.http.HttpMethod.POST, "/medicos").hasRole("ADMIN")
+
+                    // Restrict access to patient/doctor data
+                    .requestMatchers("/clientes/**", "/api/clientes/**").hasAnyRole("ADMIN", "CLIENTE")
+                    .requestMatchers("/medicos/**", "/api/medicos/**").authenticated()
+                    .requestMatchers("/consultas/**", "/api/consultas/**").authenticated()
+
                     .anyRequest().authenticated())
+            // Security: CSRF is disabled to simplify frontend integration (React/AJAX)
+            // In a production environment, it should be enabled with a proper CSRF token strategy.
             .csrf(AbstractHttpConfigurer::disable)
             .formLogin((form) -> form
                     .loginPage("/login")
@@ -67,6 +69,5 @@ public class WebSecurityConfig {
 
         return http.build();
     }
-    
-    }
 
+    }
