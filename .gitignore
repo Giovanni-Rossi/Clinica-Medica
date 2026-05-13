@@ -1,1 +1,7 @@
-"minikube-linux-amd64"minikube-linux-amd64
+target/
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+.jules/memory/

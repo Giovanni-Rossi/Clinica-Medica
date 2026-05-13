@@ -20,34 +20,34 @@ public class Medico extends AbstractEntity<Long>{
 	@NotBlank
 	@Column(nullable = false, length = 30)
 	private String email;
-	
+
 	@NotBlank
-	@Column(nullable = false, length = 30)
+	@Column(nullable = false, length = 60)
 	private String senha;
-	
+
 	@NotBlank
 	@Column(nullable = false, length = 30)
 	private String CRM;
-	
+
 	@NotBlank
 	@Column(nullable = false, length = 30)
 	private String nome;
-	
+
 	@NotBlank
 	@Column(nullable = false, length = 30)
 	private String especialidade;
-	
+
 	@NotBlank
-	@Column(nullable = false, length = 10)
+	@Column(nullable = false, length = 20)
 	private String papel;
-	
+
 	@Column(nullable=false)
     private boolean enabled;
-	
+
 	@OneToMany(mappedBy = "medico")
-	@JsonManagedReference
+	@JsonManagedReference(value = "medico-consulta")
 	private List<Consulta> consultas;
-	
+
 	public boolean isEnabled() {
 		return enabled;
 	}
@@ -55,34 +55,34 @@ public class Medico extends AbstractEntity<Long>{
 	public void setEnabled(boolean enabled) {
 		this.enabled = enabled;
 	}
-	
+
 	public String getEmail() {
 		return email;
 	}
-	
+
 	public void setEmail(String email) {
 		this.email = email;
 	}
-	
+
 	public String getSenha() {
 		return senha;
 	}
-	
+
 	public void setSenha(String senha) {
 		this.senha = senha;
 	}
-	
+
 	public String getPapel() {
 		return papel;
 	}
-	
+
 	public String getNome() {
 		return nome;
 	}
 	public void setPapel(String papel) {
 		this.papel = papel;
 	}
-	
+
 	public void setNome(String nome) {
 		this.nome = nome;
 	}
@@ -98,7 +98,7 @@ public class Medico extends AbstractEntity<Long>{
 	public void setEspecialidade(String especialidade) {
 		this.especialidade = especialidade;
 	}
-	
+
 	public List<Consulta> getConsultas(){
 		return consultas;
 	}
