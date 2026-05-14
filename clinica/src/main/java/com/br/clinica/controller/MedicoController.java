@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -27,6 +28,9 @@ import com.br.clinica.service.spec.IMedicoService;
 public class MedicoController {
 	@Autowired
 	private IMedicoService service;
+
+	@Autowired
+	private BCryptPasswordEncoder encoder;
 	
 	private boolean isJSONValid(String jsonInString) {
 		try {
@@ -92,6 +96,9 @@ public class MedicoController {
 			if(isJSONValid(json.toJSONString())) {
 				Medico medico = new Medico();
 				parse(medico, json);
+				if (medico.getSenha() != null) {
+					medico.setSenha(encoder.encode(medico.getSenha()));
+				}
 				service.salvar(medico);
 				return ResponseEntity.ok(medico);
 			}else {
@@ -111,7 +118,13 @@ public class MedicoController {
 				if(medico == null) {
 					return ResponseEntity.notFound().build();
 				}else {
+					String oldPassword = medico.getSenha();
 					parse(medico, json);
+					if (json.get("senha") != null) {
+						medico.setSenha(encoder.encode(medico.getSenha()));
+					} else {
+						medico.setSenha(oldPassword);
+					}
 					medico.setId(id);
 					service.salvar(medico);
 					return ResponseEntity.ok(medico);
