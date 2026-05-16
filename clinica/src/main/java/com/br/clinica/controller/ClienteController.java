@@ -7,6 +7,7 @@ import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +30,10 @@ public class ClienteController {
 
 	@Autowired
 	private IClienteService service;
-	
+
+	@Autowired
+	private BCryptPasswordEncoder encoder;
+
 	private boolean isJSONValid(String jsonInString) {
 		try {
 			return new ObjectMapper().readTree(jsonInString) != null;
@@ -37,7 +41,7 @@ public class ClienteController {
 			return false;
 		}
 	}
-	
+
 	private void parse(Cliente cliente, JSONObject json) {
 		Object id = json.get("id");
 		if(id != null) {
@@ -47,18 +51,16 @@ public class ClienteController {
 				cliente.setId(((Long) id));
 			}
 		}
-	
+
 		cliente.setEmail((String) json.get("email"));
-		cliente.setSenha((String) json.get("senha"));
 		cliente.setcpf((String) json.get("cpf"));
 		cliente.setNome((String) json.get("nome"));
 		cliente.setTelefone((String) json.get("telefone"));
 		cliente.setSexo((String) json.get("sexo"));
 		cliente.setDataNascimento((String) json.get("dataNascimento"));
-		cliente.setPapel((String) json.get("papel"));
-		
+		// Sensitive fields like password and role are handled separately to ensure security.
 	}
-	
+
 	@GetMapping(path = "/clientes")
 	public ResponseEntity<List<Cliente>> lista(){
 		List<Cliente> lista = service.buscarTodos();
@@ -67,7 +69,7 @@ public class ClienteController {
 		}
 		return ResponseEntity.ok(lista);
 	}
-	
+
 	@GetMapping(path = "/clientes/{id}")
 	public ResponseEntity<Cliente> lista(@PathVariable("id") long id){
 		Cliente cliente = service.buscarPorId(id);
@@ -76,7 +78,7 @@ public class ClienteController {
 		}
 		return ResponseEntity.ok(cliente);
 	}
-	
+
 	@PostMapping(path = "/clientes")
 	@ResponseBody
 	public ResponseEntity<Cliente> cria(@RequestBody JSONObject json){
@@ -84,17 +86,26 @@ public class ClienteController {
 			if(isJSONValid(json.toJSONString())) {
 				Cliente cliente = new Cliente();
 				parse(cliente, json);
+
+				String senha = (String) json.get("senha");
+				if (senha != null) {
+					cliente.setSenha(encoder.encode(senha));
+				}
+
+				// Default role for new clients
+				cliente.setPapel("ROLE_CLIENTE");
+				cliente.setEnabled(true);
+
 				service.salvar(cliente);
 				return ResponseEntity.ok(cliente);
 			}else {
 				return ResponseEntity.badRequest().body(null);
 			}
 		}catch(Exception e) {
-			e.printStackTrace();
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@PutMapping(path = "/clientes/{id}")
 	public ResponseEntity<Cliente> atualiza(@PathVariable("id") long id, @RequestBody JSONObject json){
 		try {
@@ -104,6 +115,12 @@ public class ClienteController {
 					return ResponseEntity.notFound().build();
 				}else {
 					parse(cliente, json);
+
+					String senha = (String) json.get("senha");
+					if (senha != null && !senha.isEmpty()) {
+						cliente.setSenha(encoder.encode(senha));
+					}
+
 					cliente.setId(id);
 					service.salvar(cliente);
 					return ResponseEntity.ok(cliente);
@@ -115,7 +132,7 @@ public class ClienteController {
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@DeleteMapping(path = "/clientes/{id}")
 	public ResponseEntity<Boolean> remove(@PathVariable("id")long id){
 		Cliente cliente = service.buscarPorId(id);
