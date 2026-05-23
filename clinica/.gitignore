@@ -1,0 +1,17 @@
+# Maven artifacts
+target/
+*.class
+
+# IDE metadata
+.project
+.classpath
+.settings/
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
