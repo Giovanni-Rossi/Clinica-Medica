@@ -16,11 +16,11 @@ import com.br.clinica.security.UsuarioDetailsServiceImpl;
 
 @Configuration
 @EnableWebSecurity
-public class WebSecurityConfig { 
+public class WebSecurityConfig {
     @Autowired
     private CustomAuthenticationSuccessHandler customAuthenticationSuccessHandler;
-    
-    
+
+
     @Bean
     public UserDetailsService clienteDetailsService() {
         return new UsuarioDetailsServiceImpl();
@@ -38,25 +38,22 @@ public class WebSecurityConfig {
         authProvider.setPasswordEncoder(passwordEncoder());
 
         return authProvider;
-    } 
-    
-    
+    }
+
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests((authz) -> authz
                     .requestMatchers("/error", "/login/**", "/js/**").permitAll()
                     .requestMatchers("/css/**", "/image/**", "/webjars/**").permitAll()
-                    .requestMatchers("/api/clientes").permitAll()
-                    .requestMatchers("/clientes").permitAll()
-                    .requestMatchers("/medicos", "/medicos/{d}").permitAll()
-                    .requestMatchers("/api/medicos", "/api/medicos/{d}","/medicos/especialidade/{d}").permitAll()
-                    .requestMatchers("/api/clientes/{d}").permitAll()
-                    .requestMatchers("/clientes/{d}").permitAll()
-                    .requestMatchers("consultas/medico/{d}").permitAll()
-                    .requestMatchers("/api/consultas", "consultas/medico/{d}").permitAll()
-                    .requestMatchers("/api/consultas/{d}", "/api/consultas/paciente/{d}").permitAll()
+                    // Restricted sensitive endpoints to ROLE_ADMIN to prevent unauthorized access to data
+                    .requestMatchers("/api/clientes/**", "/clientes/**").hasRole("ADMIN")
+                    .requestMatchers("/api/medicos/**", "/medicos/**").hasRole("ADMIN")
+                    .requestMatchers("/api/consultas/**", "/consultas/**").hasRole("ADMIN")
                     .anyRequest().authenticated())
+            // CSRF is disabled to maintain compatibility with the React frontend.
+            // Enabling it would require implementing CSRF token handling on the frontend.
             .csrf(AbstractHttpConfigurer::disable)
             .formLogin((form) -> form
                     .loginPage("/login")
@@ -67,6 +64,5 @@ public class WebSecurityConfig {
 
         return http.build();
     }
-    
-    }
 
+    }
