@@ -1,1 +1,20 @@
-"minikube-linux-amd64"minikube-linux-amd64
+# Maven
+clinica/target/
+clinica/*.class
+
+# IDEs
+.project
+.classpath
+.settings/
+*.iml
+*.iws
+*.ipr
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Minikube
+minikube-linux-amd64
