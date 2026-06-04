@@ -16,11 +16,11 @@ import com.br.clinica.security.UsuarioDetailsServiceImpl;
 
 @Configuration
 @EnableWebSecurity
-public class WebSecurityConfig { 
+public class WebSecurityConfig {
     @Autowired
     private CustomAuthenticationSuccessHandler customAuthenticationSuccessHandler;
-    
-    
+
+
     @Bean
     public UserDetailsService clienteDetailsService() {
         return new UsuarioDetailsServiceImpl();
@@ -38,25 +38,28 @@ public class WebSecurityConfig {
         authProvider.setPasswordEncoder(passwordEncoder());
 
         return authProvider;
-    } 
-    
-    
+    }
+
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests((authz) -> authz
                     .requestMatchers("/error", "/login/**", "/js/**").permitAll()
                     .requestMatchers("/css/**", "/image/**", "/webjars/**").permitAll()
-                    .requestMatchers("/api/clientes").permitAll()
-                    .requestMatchers("/clientes").permitAll()
-                    .requestMatchers("/medicos", "/medicos/{d}").permitAll()
-                    .requestMatchers("/api/medicos", "/api/medicos/{d}","/medicos/especialidade/{d}").permitAll()
-                    .requestMatchers("/api/clientes/{d}").permitAll()
-                    .requestMatchers("/clientes/{d}").permitAll()
-                    .requestMatchers("consultas/medico/{d}").permitAll()
-                    .requestMatchers("/api/consultas", "consultas/medico/{d}").permitAll()
-                    .requestMatchers("/api/consultas/{d}", "/api/consultas/paciente/{d}").permitAll()
+                    .requestMatchers("/clientes").permitAll() // Permit root path for registration if needed by frontend
+                    .requestMatchers("/api/clientes").permitAll() // Public registration
+                    .requestMatchers("/api/clientes/{id}").hasRole("ADMIN")
+                    .requestMatchers("/clientes/{id}").hasRole("ADMIN")
+                    .requestMatchers("/api/medicos").hasRole("ADMIN")
+                    .requestMatchers("/api/medicos/{id}").hasRole("ADMIN")
+                    .requestMatchers("/medicos").hasRole("ADMIN")
+                    .requestMatchers("/medicos/{id}").hasRole("ADMIN")
+                    .requestMatchers("/api/consultas/**").authenticated()
                     .anyRequest().authenticated())
+            // CSRF is disabled to maintain compatibility with the React frontend.
+            // In a production environment, it should be enabled and the frontend
+            // should be configured to handle CSRF tokens.
             .csrf(AbstractHttpConfigurer::disable)
             .formLogin((form) -> form
                     .loginPage("/login")
@@ -67,6 +70,5 @@ public class WebSecurityConfig {
 
         return http.build();
     }
-    
-    }
 
+    }
