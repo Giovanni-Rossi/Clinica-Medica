@@ -7,6 +7,7 @@ import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.br.clinica.domain.Cliente;
-import com.br.clinica.service.impl.ClienteService;
 import com.br.clinica.service.spec.IClienteService;
 
 @RestController
@@ -29,7 +29,10 @@ public class ClienteController {
 
 	@Autowired
 	private IClienteService service;
-	
+
+	@Autowired
+	private BCryptPasswordEncoder passwordEncoder;
+
 	private boolean isJSONValid(String jsonInString) {
 		try {
 			return new ObjectMapper().readTree(jsonInString) != null;
@@ -37,7 +40,7 @@ public class ClienteController {
 			return false;
 		}
 	}
-	
+
 	private void parse(Cliente cliente, JSONObject json) {
 		Object id = json.get("id");
 		if(id != null) {
@@ -47,18 +50,25 @@ public class ClienteController {
 				cliente.setId(((Long) id));
 			}
 		}
-	
+
 		cliente.setEmail((String) json.get("email"));
-		cliente.setSenha((String) json.get("senha"));
+
+		String rawPassword = (String) json.get("senha");
+		if (rawPassword != null && !rawPassword.isEmpty()) {
+			cliente.setSenha(passwordEncoder.encode(rawPassword));
+		}
+
 		cliente.setcpf((String) json.get("cpf"));
 		cliente.setNome((String) json.get("nome"));
 		cliente.setTelefone((String) json.get("telefone"));
 		cliente.setSexo((String) json.get("sexo"));
 		cliente.setDataNascimento((String) json.get("dataNascimento"));
-		cliente.setPapel((String) json.get("papel"));
-		
+
+		// Fix privilege escalation by hardcoding role for API registration/update
+		cliente.setPapel("ROLE_USER");
+
 	}
-	
+
 	@GetMapping(path = "/clientes")
 	public ResponseEntity<List<Cliente>> lista(){
 		List<Cliente> lista = service.buscarTodos();
@@ -67,7 +77,7 @@ public class ClienteController {
 		}
 		return ResponseEntity.ok(lista);
 	}
-	
+
 	@GetMapping(path = "/clientes/{id}")
 	public ResponseEntity<Cliente> lista(@PathVariable("id") long id){
 		Cliente cliente = service.buscarPorId(id);
@@ -76,7 +86,7 @@ public class ClienteController {
 		}
 		return ResponseEntity.ok(cliente);
 	}
-	
+
 	@PostMapping(path = "/clientes")
 	@ResponseBody
 	public ResponseEntity<Cliente> cria(@RequestBody JSONObject json){
@@ -84,6 +94,7 @@ public class ClienteController {
 			if(isJSONValid(json.toJSONString())) {
 				Cliente cliente = new Cliente();
 				parse(cliente, json);
+				cliente.setEnabled(true);
 				service.salvar(cliente);
 				return ResponseEntity.ok(cliente);
 			}else {
@@ -94,7 +105,7 @@ public class ClienteController {
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@PutMapping(path = "/clientes/{id}")
 	public ResponseEntity<Cliente> atualiza(@PathVariable("id") long id, @RequestBody JSONObject json){
 		try {
@@ -115,7 +126,7 @@ public class ClienteController {
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@DeleteMapping(path = "/clientes/{id}")
 	public ResponseEntity<Boolean> remove(@PathVariable("id")long id){
 		Cliente cliente = service.buscarPorId(id);
