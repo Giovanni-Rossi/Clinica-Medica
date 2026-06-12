@@ -4,19 +4,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
 
 import com.br.clinica.dao.*;
-import com.br.clinica.dao.IMedicoDAO;
 import com.br.clinica.domain.Cliente;
 import com.br.clinica.domain.Medico;
- 
+
+@Service
 public class UsuarioDetailsServiceImpl implements UserDetailsService {
     @Autowired
     private IClienteDAO dao;
 
-    @Autowired  
+    @Autowired
     private IMedicoDAO daoMedico;
-     
+
     @Override
     public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
