@@ -47,15 +47,9 @@ public class WebSecurityConfig {
             .authorizeHttpRequests((authz) -> authz
                     .requestMatchers("/error", "/login/**", "/js/**").permitAll()
                     .requestMatchers("/css/**", "/image/**", "/webjars/**").permitAll()
-                    .requestMatchers("/api/clientes").permitAll()
-                    .requestMatchers("/clientes").permitAll()
-                    .requestMatchers("/medicos", "/medicos/{d}").permitAll()
-                    .requestMatchers("/api/medicos", "/api/medicos/{d}","/medicos/especialidade/{d}").permitAll()
-                    .requestMatchers("/api/clientes/{d}").permitAll()
-                    .requestMatchers("/clientes/{d}").permitAll()
-                    .requestMatchers("consultas/medico/{d}").permitAll()
-                    .requestMatchers("/api/consultas", "consultas/medico/{d}").permitAll()
-                    .requestMatchers("/api/consultas/{d}", "/api/consultas/paciente/{d}").permitAll()
+                    .requestMatchers("/api/clientes/**").hasRole("ADMIN")
+                    .requestMatchers("/api/medicos/**").hasRole("ADMIN")
+                    .requestMatchers("/api/consultas/**").hasRole("ADMIN")
                     .anyRequest().authenticated())
             .csrf(AbstractHttpConfigurer::disable)
             .formLogin((form) -> form

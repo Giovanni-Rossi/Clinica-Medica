@@ -25,13 +25,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class ConsultaController {
 	@Autowired
 	private IConsultaService service;
-	
+
 	@Autowired
 	private IClienteService clienteService;
-	
+
 	@Autowired
 	private IMedicoService medicoService;
-	
+
 	private boolean isJSONValid(String jsonInString) {
 		try {
 			return new ObjectMapper().readTree(jsonInString) != null;
@@ -39,12 +39,12 @@ public class ConsultaController {
 			return false;
 		}
 	}
-	
+
 	private void parse(Consulta consulta, JSONObject json) {
 		Object id = json.get("id");
 		Object medico_id = json.get("medicoId");
 		Object cliente_id = json.get("clienteId");
-		
+
 		if(id != null) {
 			if(id instanceof Integer) {
 				consulta.setId( ( (Integer) id).longValue() );
@@ -65,8 +65,8 @@ public class ConsultaController {
 			consulta.setMedico(medico);
 		}
 	}
-	
-	@GetMapping(path = "/consultas")
+
+	@GetMapping(path = "/api/consultas")
 	public ResponseEntity <List<Consulta>> lista(){
 		List<Consulta> lista = service.buscarTodos();
 		if(lista.isEmpty()) {
@@ -74,8 +74,8 @@ public class ConsultaController {
 		}
 		return ResponseEntity.ok(lista);
 	}
-	
-	@GetMapping(path = "/consultas/paciente/{id}")
+
+	@GetMapping(path = "/api/consultas/paciente/{id}")
 	public ResponseEntity <List<Consulta>> listaPaciente(@PathVariable("id") Long id){
 		Cliente cliente = clienteService.buscarPorId(id);
 		if(cliente != null) {
@@ -86,9 +86,9 @@ public class ConsultaController {
 			return ResponseEntity.notFound().build();
 		}
 	}
-	
-	
-	@GetMapping(path = "/consultas/medico/{id}")
+
+
+	@GetMapping(path = "/api/consultas/medico/{id}")
 	public ResponseEntity <List<Consulta>> listaMedico(@PathVariable("id") Long id){
 		Medico medico = medicoService.buscarPorId(id);
 		if(medico != null) {
@@ -99,8 +99,8 @@ public class ConsultaController {
 			return ResponseEntity.notFound().build();
 		}
 	}
-	
-	@PostMapping(path = "/consultas")
+
+	@PostMapping(path = "/api/consultas")
 	public ResponseEntity<Consulta> cria(@RequestBody JSONObject json){
 		try {
 			if(isJSONValid(json.toJSONString())) {
@@ -115,9 +115,9 @@ public class ConsultaController {
 		}catch(Exception e) {
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
-		
+
 	}
-	@PutMapping(path = "/consultas/{id}")
+	@PutMapping(path = "/api/consultas/{id}")
 	public ResponseEntity<Consulta> atualiza(@PathVariable("id") Long id, @RequestBody JSONObject json){
 		try {
 			if(isJSONValid(json.toJSONString())) {
@@ -136,10 +136,10 @@ public class ConsultaController {
 		}catch(Exception e) {
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
-	
+
 	}
-	
-	@DeleteMapping(path = "/consultas/{id}")
+
+	@DeleteMapping(path = "/api/consultas/{id}")
 	public ResponseEntity<Consulta> delete(@PathVariable("id") Long id){
 		Consulta consulta = service.buscaPorId(id);
 		if(consulta == null) {
@@ -150,5 +150,5 @@ public class ConsultaController {
 			return ResponseEntity.noContent().build();
 		}
 	}
-	
+
 }
