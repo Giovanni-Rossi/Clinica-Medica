@@ -1,0 +1,4 @@
+## 2026-06-25 - Password Security Hardening and Mass Assignment Mitigation
+**Vulnerability:** Plaintext password storage and mass assignment on sensitive fields (role/papel).
+**Learning:** Storing passwords in plaintext and allowing users to set their own roles through API requests are critical security risks. The original code was saving passwords as received from the JSON request and setting the 'papel' field directly from the request body.
+**Prevention:** Always hash passwords using a strong algorithm like BCrypt before persisting. Use `@JsonProperty(access = Access.WRITE_ONLY)` on password fields in entities to prevent them from being leaked in JSON responses. Filter out sensitive fields like 'role' from manual JSON-to-entity parsing (mass assignment prevention) and set them via server-side logic instead.
