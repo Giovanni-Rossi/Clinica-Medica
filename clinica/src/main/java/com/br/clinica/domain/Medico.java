@@ -3,6 +3,8 @@ package com.br.clinica.domain;
 import jakarta.persistence.Entity;
 import com.br.clinica.domain.Consulta;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonProperty.Access;
 
 import java.util.List;
 
@@ -21,8 +23,9 @@ public class Medico extends AbstractEntity<Long>{
 	@Column(nullable = false, length = 30)
 	private String email;
 	
+	@JsonProperty(access = Access.WRITE_ONLY)
 	@NotBlank
-	@Column(nullable = false, length = 30)
+	@Column(nullable = false, length = 60)
 	private String senha;
 	
 	@NotBlank
