@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
 import com.br.clinica.domain.Medico;
 import com.br.clinica.service.spec.IMedicoService;
 
@@ -27,6 +29,9 @@ import com.br.clinica.service.spec.IMedicoService;
 public class MedicoController {
 	@Autowired
 	private IMedicoService service;
+
+	@Autowired
+	private BCryptPasswordEncoder encoder;
 	
 	private boolean isJSONValid(String jsonInString) {
 		try {
@@ -47,11 +52,13 @@ public class MedicoController {
 			}
 		}
 		medico.setEmail((String) json.get("email"));
-		medico.setSenha((String) json.get("senha"));
+		String senha = (String) json.get("senha");
+		if (senha != null && !senha.isEmpty()) {
+			medico.setSenha(encoder.encode(senha));
+		}
 		medico.setCRM((String) json.get("crm"));
 		medico.setEspecialidade((String) json.get("especialidade"));
 		medico.setNome((String) json.get("nome"));
-		medico.setPapel((String) json.get("papel"));
 		
 	}
 	
