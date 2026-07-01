@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -29,6 +30,9 @@ public class ClienteController {
 
 	@Autowired
 	private IClienteService service;
+
+	@Autowired
+	private BCryptPasswordEncoder encoder;
 	
 	private boolean isJSONValid(String jsonInString) {
 		try {
@@ -49,14 +53,18 @@ public class ClienteController {
 		}
 	
 		cliente.setEmail((String) json.get("email"));
-		cliente.setSenha((String) json.get("senha"));
+		String senha = (String) json.get("senha");
+		if (senha != null && !senha.isEmpty()) {
+			cliente.setSenha(encoder.encode(senha));
+		}
 		cliente.setcpf((String) json.get("cpf"));
 		cliente.setNome((String) json.get("nome"));
 		cliente.setTelefone((String) json.get("telefone"));
 		cliente.setSexo((String) json.get("sexo"));
 		cliente.setDataNascimento((String) json.get("dataNascimento"));
-		cliente.setPapel((String) json.get("papel"));
-		
+		if (cliente.getPapel() == null) {
+			cliente.setPapel("ROLE_USER");
+		}
 	}
 	
 	@GetMapping(path = "/clientes")
