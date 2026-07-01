@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -27,6 +28,9 @@ import com.br.clinica.service.spec.IMedicoService;
 public class MedicoController {
 	@Autowired
 	private IMedicoService service;
+
+	@Autowired
+	private BCryptPasswordEncoder encoder;
 	
 	private boolean isJSONValid(String jsonInString) {
 		try {
@@ -47,12 +51,16 @@ public class MedicoController {
 			}
 		}
 		medico.setEmail((String) json.get("email"));
-		medico.setSenha((String) json.get("senha"));
+		String senha = (String) json.get("senha");
+		if (senha != null && !senha.isEmpty()) {
+			medico.setSenha(encoder.encode(senha));
+		}
 		medico.setCRM((String) json.get("crm"));
 		medico.setEspecialidade((String) json.get("especialidade"));
 		medico.setNome((String) json.get("nome"));
-		medico.setPapel((String) json.get("papel"));
-		
+		if (medico.getPapel() == null) {
+			medico.setPapel("ROLE_USER");
+		}
 	}
 	
 	@GetMapping(path = "/medicos")
