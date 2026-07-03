@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -29,6 +30,9 @@ public class ClienteController {
 
 	@Autowired
 	private IClienteService service;
+
+	@Autowired
+	private BCryptPasswordEncoder encoder;
 	
 	private boolean isJSONValid(String jsonInString) {
 		try {
@@ -49,13 +53,14 @@ public class ClienteController {
 		}
 	
 		cliente.setEmail((String) json.get("email"));
-		cliente.setSenha((String) json.get("senha"));
+		if (json.get("senha") != null) {
+			cliente.setSenha(encoder.encode((String) json.get("senha")));
+		}
 		cliente.setcpf((String) json.get("cpf"));
 		cliente.setNome((String) json.get("nome"));
 		cliente.setTelefone((String) json.get("telefone"));
 		cliente.setSexo((String) json.get("sexo"));
 		cliente.setDataNascimento((String) json.get("dataNascimento"));
-		cliente.setPapel((String) json.get("papel"));
 		
 	}
 	
