@@ -9,6 +9,7 @@ import com.br.clinica.dao.*;
 
 import com.br.clinica.domain.Cliente;
 import com.br.clinica.domain.Medico;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @SpringBootApplication
 public class ClinicaApplication {
@@ -18,11 +19,11 @@ public class ClinicaApplication {
 	}
 	
 	@Bean
-	public CommandLineRunner demo(IClienteDAO clienteDAO, IMedicoDAO medicoDAO) {
+	public CommandLineRunner demo(IClienteDAO clienteDAO, IMedicoDAO medicoDAO, BCryptPasswordEncoder encoder) {
 		return (args) -> {
 			Cliente admin = new Cliente();
 			admin.setEmail("admin@ufscar.br");
-			admin.setSenha("admin");
+			admin.setSenha(encoder.encode("admin"));
 			admin.setcpf("111.111.111-11");
 			admin.setNome("admin");
 			admin.setTelefone("(11) 11111-1111");
@@ -34,7 +35,7 @@ public class ClinicaApplication {
 			
 			Medico medico = new Medico();
 			medico.setNome("Luis");
-			medico.setSenha("senha");
+			medico.setSenha(encoder.encode("senha"));
 			medico.setEmail("luis@medico.br");
 			medico.setEspecialidade("ORTOPEDISTA");
 			medico.setPapel("ROLE_USER");
