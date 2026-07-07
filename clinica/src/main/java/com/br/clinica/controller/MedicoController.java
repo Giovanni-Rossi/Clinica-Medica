@@ -7,6 +7,7 @@ import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,7 +28,10 @@ import com.br.clinica.service.spec.IMedicoService;
 public class MedicoController {
 	@Autowired
 	private IMedicoService service;
-	
+
+	@Autowired
+	private BCryptPasswordEncoder passwordEncoder;
+
 	private boolean isJSONValid(String jsonInString) {
 		try {
 			return new ObjectMapper().readTree(jsonInString) != null;
@@ -35,7 +39,7 @@ public class MedicoController {
 			return false;
 		}
 	}
-	
+
 	private void parse(Medico medico, JSONObject json) {
 		Object id = json.get("id");
 		if(id != null) {
@@ -47,14 +51,23 @@ public class MedicoController {
 			}
 		}
 		medico.setEmail((String) json.get("email"));
-		medico.setSenha((String) json.get("senha"));
+
+		String senha = (String) json.get("senha");
+		if (senha != null && !senha.isEmpty()) {
+			medico.setSenha(passwordEncoder.encode(senha));
+		}
+
 		medico.setCRM((String) json.get("crm"));
 		medico.setEspecialidade((String) json.get("especialidade"));
 		medico.setNome((String) json.get("nome"));
-		medico.setPapel((String) json.get("papel"));
-		
+
+		// Prevent mass assignment of role
+		// medico.setPapel((String) json.get("papel"));
+		if (medico.getPapel() == null) {
+			medico.setPapel("ROLE_MEDICO");
+		}
 	}
-	
+
 	@GetMapping(path = "/medicos")
 	public ResponseEntity <List<Medico>> lista(){
 		List <Medico> lista = service.buscarTodos();
@@ -63,7 +76,7 @@ public class MedicoController {
 		}
 		return ResponseEntity.ok(lista);
 	}
-	
+
 	@GetMapping(path = "/medicos/{id}")
 	public ResponseEntity<Medico> lista(@PathVariable("id") long id){
 		Medico medico = service.buscarPorId(id);
@@ -72,7 +85,7 @@ public class MedicoController {
 		}
 		return ResponseEntity.ok(medico);
 	}
-	
+
 	@GetMapping(path = "/medicos/especialidade/{especialidade}")
 	public ResponseEntity<List<Medico>> lista(@PathVariable("especialidade") String especialidade){
 		if(especialidade == null || especialidade.isEmpty()) {
@@ -82,9 +95,9 @@ public class MedicoController {
 		if(lista.isEmpty()) {
 			return ResponseEntity.notFound().build();
 		}
-		return ResponseEntity.ok(lista);	
+		return ResponseEntity.ok(lista);
 	}
-	
+
 	@PostMapping(path = "/medicos")
 	@ResponseBody
 	public ResponseEntity<Medico> cria(@RequestBody JSONObject json){
@@ -92,6 +105,7 @@ public class MedicoController {
 			if(isJSONValid(json.toJSONString())) {
 				Medico medico = new Medico();
 				parse(medico, json);
+				medico.setEnabled(true);
 				service.salvar(medico);
 				return ResponseEntity.ok(medico);
 			}else {
@@ -102,7 +116,7 @@ public class MedicoController {
 			return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(null);
 		}
 	}
-	
+
 	@PutMapping(path = "/medicos/{id}")
 	public ResponseEntity<Medico> atualiza(@PathVariable("id") long id, @RequestBody JSONObject json){
 		try {
